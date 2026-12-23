@@ -12,7 +12,7 @@
   // 從雲端讀回來的資料先檢查範圍，避免壞資料讓畫面當掉
   function clean(p) {
     p = p && typeof p === 'object' ? p : {};
-    const o = { ...p, name: String(p.name || '家人').slice(0, 12), w: p.w || {}, d: p.d || {}, cup: int(p.cup, 0, 1e6, 1000) };
+    const o = { ...p, name: String(p.name || '挑戰者').slice(0, 12), w: p.w || {}, d: p.d || {}, cup: int(p.cup, 0, 1e6, 1000) };
     o.top = int(p.top, 0, 1e6, Math.max(1000, o.cup));
     for (const [k, max] of [['fr', 8], ['pl', 7], ['ht', 3], ['bg', 4]]) o[k] = int(p[k], 0, max, 0);
     if (p.av != null) o.av = int(p.av, 0, 15, 0);
@@ -167,7 +167,7 @@
     else { db.people = [clean({ name: session.user.user_metadata?.given_name || session.user.user_metadata?.name || '我' })]; db.cur = 0; delete db.sim; }
     try {
       const allowed = ok(await sb.rpc('is_member'));
-      if (!allowed) { box('還沒加入家人名單', `${email} 還不在名單上，請管理的人把這個信箱加進白名單。`, '<button class="one" id="gout">換一個帳號</button>'); document.getElementById('gout').onclick = async () => { await sb.auth.signOut({ scope: 'local' }); location.reload(); }; return; }
+      if (!allowed) { box('這個帳號還沒開通', `請把 ${email} 傳給邀請你的人，開通後就能加入挑戰。`, '<button class="one" id="gout">換一個帳號</button>'); document.getElementById('gout').onclick = async () => { await sb.auth.signOut({ scope: 'local' }); location.reload(); }; return; }
       await sync(true);
     } catch (e) {
       if (!cached?.people?.length) { box('連不上伺服器', '請檢查網路，再重新整理一次。', '<button class="go one" id="gre">重新整理</button>'); document.getElementById('gre').onclick = () => location.reload(); return; }

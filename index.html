@@ -109,7 +109,7 @@ nav [data-t=home]{color:var(--ink)}nav [data-t=home] svg{width:58px;height:58px;
 .w2{font-size:27px;line-height:1.35}.gap{display:inline-block;min-width:64px;border-bottom:4px solid var(--red);line-height:1}
 .tbar{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:10px;align-items:center;margin-bottom:10px;font:20px/1 var(--ko)}.tbar .bar{margin:0;height:12px}.tbar .bar i{background:var(--red)}
 .ord{display:flex;flex-wrap:wrap;gap:10px;min-height:70px;padding:10px;margin-top:18px;border:2px dashed var(--edge);border-radius:18px;align-content:flex-start}.ord button,.ord span{font-family:var(--ko);font-size:21px}.ord span{padding:8px 14px;background:var(--deep);border-radius:14px;min-height:46px}.ord.bank{border:0;padding:0}#osub:disabled{opacity:.45}
-#jump{display:block;margin:12px auto 0;min-height:44px}
+#jump[hidden]{display:none}#jump:not([hidden]){display:block;margin:12px auto 0;min-height:44px}
 #t-review .card{min-height:236px;padding:12px 16px 20px}#t-review .learn{min-height:330px}#t-review .opts{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;margin-top:18px}#t-review .opts button{min-height:74px;padding:8px 12px;line-height:1.3}#t-review .opts small{font-size:14px;line-height:1.25;display:inline-block}.big #t-review .opts{grid-template-columns:1fr}
 .fb{display:flex;align-items:center;gap:8px;text-align:left;font-size:16px;line-height:1.35}.fb .mate{width:62px;height:58px;flex:none}.fb span{display:inline}
 #t-review .stat{margin-bottom:10px}#t-review .cardbar,#t-review .seg{margin-bottom:12px}
@@ -162,7 +162,7 @@ dialog{border:2px solid var(--edge);border-radius:26px;background:var(--paper);c
 <use href="#cup" x="343" y="120" width="114" height="118"/>
 <g id="deco"></g><g class="bird" id="kami"></g></svg><div class="talk" id="talk" aria-live="polite"></div><button id="poke" aria-label="跟喜鵲까미打招呼"></button></div><div class="hero" id="hero"></div><h2 class="zone">練習區 <span class="safe">✓ 不扣獎盃</span></h2><div class="modes" id="modes"></div><details class="how"><summary>遊戲說明</summary><p>一對一比 10 題，兩邊題目相同，答對多的贏。</p><p>贏 +10 盃，輸 -5，平手不變，中途放棄算輸。</p><p>複習時每答對 5 題，送 1 張雙倍卡，一天最多 8 張。用雙倍卡贏一局 +20，當天有效。</p><p>段位看現在的盃數，每個段位考的內容不同。獎勵看歷史最高盃數，拿到就不會收回。</p><p>答錯的題目之後會更常出現。考試模式不影響獎盃。</p><p>為了隨時都有對手，部分玩家由電腦扮演。</p></details></section>
 <section id="t-road" hidden><h2>成長之路</h2><p class="mute" id="roadn"></p><ol class="road" id="road"></ol></section>
-<section id="t-rank" hidden><h2>排行榜</h2><p class="mute" id="rnote"></p><div class="seg" id="rseg" style="margin:12px 0 0"><button data-r="all">全部</button><button data-r="fam">只看家人</button></div><button id="jump">跳到我的位置</button><div class="pod" id="pod"></div><ol class="rank" id="rank"></ol><button class="one" id="add">新增家人</button></section>
+<section id="t-rank" hidden><h2>排行榜</h2><p class="mute" id="rnote"></p><div class="seg" id="rseg" style="margin:12px 0 0"><button data-r="all">全部</button><button data-r="fam">只看挑戰者</button></div><button id="jump">跳到我的位置</button><div class="pod" id="pod"></div><ol class="rank" id="rank"></ol><button class="one" id="add">新增家人</button></section>
 <section id="t-game" hidden></section>
 <section id="t-review"><div class="seg"><button data-deck="L">字母</button><button data-deck="Y">拼字</button><button data-deck="W">單字</button></div><div class="stat" id="stat"></div><div id="card"></div></section>
 
@@ -690,7 +690,7 @@ $('pick').onclick=e=>{const b=e.target.closest('[data-a]');if(b){me()[b.dataset.
 $('dlg').onclose=()=>{const n=$('rn').value.trim();if(n)me().name=n;save();people();show(S.tab)};
 function rank(){const p=me(),fam=S.rk==='fam',set=fam?db.people:everyone(),rk=x=>rankOf(x,set),all=[...set].sort((a,b)=>cups(b)-cups(a)),top=all.slice(0,3),up=all.filter(x=>cups(x)>cups(p)).pop();
  $('rseg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.r==='fam')===fam));
- $('rnote').innerHTML=up?`你現在第 ${rk(p)} 名，和前面的${nameOf(up)}差 ${cups(up)-cups(p)} 盃。`:fam&&all.length<2?'現在只有你一個人，把家人加進白名單就能一起比賽。':'你現在是第 1 名，守住它！';
+ $('jump').hidden=fam;$('rnote').innerHTML=up?`你現在第 ${rk(p)} 名，和前面的${nameOf(up)}差 ${cups(up)-cups(p)} 盃。`:fam&&all.length<2?'目前只有你一位挑戰者，等其他人加入就能開始較量！':'你現在是第 1 名，守住它！';
  const pid=x=>x.bot?'b'+x.i:'p'+db.people.indexOf(x);
  $('pod').innerHTML=[top[1],top[0],top[2]].map(x=>x?`<button data-p="${pid(x)}">${rk(x)===1?`<svg class="k" viewBox="0 0 200 200" aria-hidden="true"><use href="#cup"/></svg>`:''}${ava(x)}<b>${nameOf(x)}</b>${cups(x)} 盃<p class="p${rk(x)}">${rk(x)}</p></button>`:'<div></div>').join('');
  $('rank').innerHTML=all.map(x=>`<li class="${x===p?'me':''}"><button class="pl${plOf(x)}" data-p="${pid(x)}"><i class="r${rk(x)}">${rk(x)}</i>${ava(x)}<div><b>${nameOf(x)}${rkI(rkOf(cups(x)))}</b></div><strong>${cups(x)}</strong></button></li>`).join('')}
