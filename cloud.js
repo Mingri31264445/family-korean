@@ -16,6 +16,7 @@
     o.top = int(p.top, 0, 1e6, Math.max(1000, o.cup));
     for (const [k, max] of [['fr', 8], ['pl', 7], ['ht', 3], ['bg', 4]]) o[k] = int(p[k], 0, max, 0);
     if (p.av != null) o.av = int(p.av, 0, 15, 0);
+    if (p.lvl != null) o.lvl = int(p.lvl, 0, 16, 0);
     o.h = (Array.isArray(p.h) ? p.h : []).filter(e => e && Number.isFinite(e.f) && Number.isFinite(e.c)).slice(-60);
     return o;
   }
