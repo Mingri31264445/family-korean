@@ -1,5 +1,5 @@
 // 離線可用：網頁先抓新的，沒網路才用備份；Supabase 的資料不經過這裡。
-const V = 'kkami-10';
+const V = 'kkami-11';
 const SHELL = ['./', 'config.js', 'cloud.js', 'vendor/supabase.js', 'manifest.webmanifest', 'icons/192.png', 'icons/512.png', 'icons/180.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => clients.claim())));
