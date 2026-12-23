@@ -14,8 +14,9 @@
     p = p && typeof p === 'object' ? p : {};
     const o = { ...p, name: String(p.name || '挑戰者').slice(0, 12), w: p.w || {}, d: p.d || {}, cup: int(p.cup, 0, 1e6, 1000) };
     o.top = int(p.top, 0, 1e6, Math.max(1000, o.cup));
-    for (const [k, max] of [['fr', 8], ['pl', 7], ['ht', 3], ['bg', 4]]) o[k] = int(p[k], 0, max, 0);
+    for (const [k, max] of [['fr', 12], ['pl', 7], ['ht', 3], ['bg', 4]]) o[k] = int(p[k], 0, max, 0);
     if (p.av != null) o.av = int(p.av, 0, 15, 0);
+    if (p.gift != null) o.gift = int(p.gift, 0, 4, 0);
     if (p.lvl != null) o.lvl = int(p.lvl, 0, 16, 0);
     o.h = (Array.isArray(p.h) ? p.h : []).filter(e => e && Number.isFinite(e.f) && Number.isFinite(e.c)).slice(-60);
     return o;
