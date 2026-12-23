@@ -102,7 +102,7 @@
   const box = (title, text, btn) => gate(`<div><svg viewBox="456 187 114 113" class="mate" aria-hidden="true">${api.bird()}</svg><h2>${title}</h2><p id="gt"></p>${btn}</div>`) || (document.getElementById('gt').textContent = text);
 
   function login(note) {
-    box('家庭韓語教室', note || '用 Google 帳號登入，換手機進度也不會不見。', '<button class="go one" id="gin">用 Google 登入</button>');
+    box('Kkami', note || '用 Google 帳號登入，換手機進度也不會不見。', '<button class="go one" id="gin">用 Google 登入</button>');
     document.getElementById('gin').onclick = async () => {
       const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'select_account' } } });
       if (error) login('登入沒有成功：' + error.message);
@@ -119,7 +119,7 @@
     api = a;
     if (!window.SUPABASE_URL || /YOUR-PROJECT/.test(SUPABASE_URL)) return box('還沒設定完成', '請先在 config.js 填入 Supabase 的網址和 publishable key。', '');
     sb = (window.makeClient || supabase.createClient)(SUPABASE_URL, SUPABASE_KEY, { auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true } });
-    box('家庭韓語教室', '載入中…', '');
+    box('Kkami', '載入中…', '');
     const bad = new URLSearchParams(location.search).get('error_description');
     const { data: { session } } = await sb.auth.getSession();
     if (location.search) history.replaceState(null, '', location.pathname);
