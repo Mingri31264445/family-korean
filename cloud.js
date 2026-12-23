@@ -101,6 +101,34 @@
   }
   const box = (title, text, btn) => gate(`<div><svg viewBox="456 187 114 113" class="mate" aria-hidden="true">${api.bird()}</svg><h2>${title}</h2><p id="gt"></p>${btn}</div>`) || (document.getElementById('gt').textContent = text);
 
+  // ---------- 安裝教學 ----------
+  const ua = navigator.userAgent, inApp = /\bLine\/|FBAN|FBAV|FB_IAB|Instagram|MicroMessenger/i.test(ua);
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), android = /Android/.test(ua);
+  const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  let ask = null; // Android 可以直接跳出安裝視窗
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; if (document.getElementById('steps')) guide(guide.back); });
+  addEventListener('appinstalled', () => { ask = null; if (document.getElementById('steps')) box('裝好了！', '到手機桌面找到 Kkami，從那裡打開就可以登入。', ''); });
+  const ICON = {
+    share: '<svg viewBox="0 0 32 32"><path d="M16 20V4M10 9l6-6 6 6M9 13H6v16h20V13h-3" fill="none" stroke="#2f6fd6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    add: '<svg viewBox="0 0 32 32"><rect x="4" y="4" width="24" height="24" rx="6" fill="none" stroke="#3b2a1e" stroke-width="2.6"/><path d="M16 10v12M10 16h12" stroke="#3b2a1e" stroke-width="2.6" stroke-linecap="round"/></svg>',
+    more: '<svg viewBox="0 0 32 32"><g fill="#3b2a1e"><circle cx="16" cy="6" r="3"/><circle cx="16" cy="16" r="3"/><circle cx="16" cy="26" r="3"/></g></svg>',
+    app: '<img src="icons/180.png" alt="">',
+  };
+  function guide(back) {
+    guide.back = back;
+    const steps = ios ? [['share', '按「分享」', '在瀏覽器下方或網址列旁。沒看到的話，先按「⋯」'], ['add', '選「加入主畫面」', '要往下滑一點，再按右上角「加入」'], ['app', '從桌面打開 Kkami', '裝好後再登入，之後就不用重新登入']]
+      : ask ? [['app', '安裝 Kkami', '按下面的按鈕，再按「安裝」'], ['app', '從桌面打開', '裝好後再登入就可以了']]
+      : [['more', '按右上角的「⋮」', '瀏覽器的選單'], ['add', '選「加到主畫面」或「安裝應用程式」', '再按一次確認'], ['app', '從桌面打開 Kkami', '裝好後再登入就可以了']];
+    gate(`<div><svg viewBox="456 187 114 113" class="mate" aria-hidden="true">${api.bird()}</svg><h2>先把 Kkami 放到桌面</h2><p>像一般 App 一樣打開，也比較好找。</p><ol id="steps">${steps.map(([i, t, d], n) => `<li><i>${ICON[i]}</i><div><b>${n + 1}. ${t}</b><br><span class="mute">${d}</span></div></li>`).join('')}</ol>${ask ? '<button class="go one" id="ginst">安裝 Kkami</button>' : ''}<button class="one" id="gskip">${back ? '返回' : '先不用，直接登入'}</button></div>`);
+    if (ask) document.getElementById('ginst').onclick = () => { const a = ask; ask = null; a.prompt(); a.userChoice.then(c => { if (c.outcome !== 'accepted') guide(back); }); };
+    document.getElementById('gskip').onclick = () => { try { localStorage.setItem('kkami-guide', '1'); } catch {} back ? back() : login(); };
+  }
+  function outside() { // LINE、FB 等 App 內建瀏覽器不能用 Google 登入
+    const url = location.origin + location.pathname;
+    box('請用瀏覽器打開', `這個 App 裡面不能用 Google 登入。請複製網址，貼到${ios ? ' Safari ' : ' Chrome '}打開。`, '<button class="go one" id="gcopy">複製網址</button>');
+    document.getElementById('gcopy').onclick = async e => { try { await navigator.clipboard.writeText(url); e.target.textContent = '已複製，去瀏覽器貼上'; } catch { document.getElementById('gt').textContent = url; } };
+  }
+
   function login(note) {
     box('Kkami', note || '用 Google 帳號登入，換手機進度也不會不見。', '<button class="go one" id="gin">用 Google 登入</button>');
     document.getElementById('gin').onclick = async () => {
@@ -117,13 +145,20 @@
 
   async function boot(a) {
     api = a;
+    if (inApp && !installed()) {
+      if (/\bLine\//i.test(ua) && !/openExternalBrowser/.test(location.search)) location.replace(location.pathname + '?openExternalBrowser=1'); // LINE 看到這個參數會自動改用 Safari 或 Chrome 打開
+      return outside();
+    }
     if (!window.SUPABASE_URL || /YOUR-PROJECT/.test(SUPABASE_URL)) return box('還沒設定完成', '請先在 config.js 填入 Supabase 的網址和 publishable key。', '');
     sb = (window.makeClient || supabase.createClient)(SUPABASE_URL, SUPABASE_KEY, { auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true } });
     box('Kkami', '載入中…', '');
     const bad = new URLSearchParams(location.search).get('error_description');
     const { data: { session } } = await sb.auth.getSession();
     if (location.search) history.replaceState(null, '', location.pathname);
-    if (!session) return login(bad ? '登入沒有成功，請再試一次。' : '');
+    if (!session) {
+      let seen = false; try { seen = !!localStorage.getItem('kkami-guide'); } catch {}
+      return bad ? login('登入沒有成功，請再試一次。') : (ios || android) && !installed() && !seen ? guide() : login();
+    }
     uid = session.user.id; email = session.user.email;
 
     let cached = null; try { cached = JSON.parse(localStorage.getItem(LS + ':' + uid)); } catch {}
@@ -140,6 +175,8 @@
     on = true; gate(''); api.start();
     document.getElementById('acct').textContent = email;
     document.getElementById('out').onclick = logout;
+    const put = document.getElementById('put'); put.hidden = !(ios || android) || installed();
+    put.onclick = () => { document.getElementById('opt').close(); guide(() => gate('')); };
     sync();
     addEventListener('online', () => sync());
     document.addEventListener('visibilitychange', () => document.hidden ? (keep(), sync()) : sync());
