@@ -130,7 +130,7 @@
   }
 
   function login(note) {
-    box('Kkami', note || '用 Google 帳號登入，換手機進度也不會不見。', '<button class="go one" id="gin">用 Google 登入</button>');
+    box('Kkami', note || '用 Google 帳號登入，換手機進度也不會不見。', '<button class="go one" id="gin">用 Google 登入</button><p style="margin-top:18px;font-size:15px"><a href="privacy.html" style="color:var(--mute)">隱私權說明</a></p>');
     document.getElementById('gin').onclick = async () => {
       const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'select_account' } } });
       if (error) login('登入沒有成功：' + error.message);
