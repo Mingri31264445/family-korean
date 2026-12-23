@@ -69,5 +69,30 @@ grant select, insert, update on public.players, public.world to authenticated;
 revoke all on function public.is_member() from public, anon;
 grant execute on function public.is_member() to authenticated;
 
--- 6. 加入家人（把信箱換掉再執行；之後要加人，重複這一行就好）
+-- 6. 自動加入：開放時，用 Google 登入的人會自動進名單（最多 100 人）
+--    關閉：update public.settings set open = false;   開放：set open = true;
+create table if not exists public.settings (
+  id smallint primary key default 1 check (id = 1),
+  open boolean not null default true
+);
+insert into public.settings (id, open) values (1, true) on conflict (id) do nothing;
+alter table public.settings enable row level security;
+revoke all on public.settings from anon, authenticated;
+
+create or replace function public.join_kkami() returns boolean
+language plpgsql security definer set search_path = ''
+as $$
+declare mail text := lower(auth.jwt() ->> 'email');
+begin
+  if mail is null or coalesce(auth.jwt() -> 'app_metadata' ->> 'provider', '') <> 'google' then return false; end if;
+  if exists (select 1 from public.members where email = mail) then return true; end if;
+  if not coalesce((select open from public.settings where id = 1), false) then return false; end if;
+  if (select count(*) from public.members) >= 100 then return false; end if;
+  insert into public.members (email, note) values (mail, '自動加入') on conflict do nothing;
+  return true;
+end $$;
+revoke all on function public.join_kkami() from public, anon;
+grant execute on function public.join_kkami() to authenticated;
+
+-- 7. 關閉自動加入後，手動加人的方式
 -- insert into public.members (email, note) values (lower('someone@gmail.com'), '我') on conflict do nothing;

@@ -166,7 +166,7 @@
     if (cached?.people?.length) { ({ base, rev, wbase, wrev } = cached); hits = cached.hits || []; Object.assign(db, { people: cached.people, bots: cached.bots, sim: cached.sim, snd: cached.snd, cur: 0 }); }
     else { db.people = [clean({ name: session.user.user_metadata?.given_name || session.user.user_metadata?.name || '我' })]; db.cur = 0; delete db.sim; }
     try {
-      const allowed = ok(await sb.rpc('is_member'));
+      const allowed = ok(await sb.rpc('is_member')) || (await sb.rpc('join_kkami')).data === true; // 開放期間會自動加入
       if (!allowed) { box('這個帳號還沒開通', `請把 ${email} 傳給邀請你的人，開通後就能加入挑戰。`, '<button class="one" id="gout">換一個帳號</button>'); document.getElementById('gout').onclick = async () => { await sb.auth.signOut({ scope: 'local' }); location.reload(); }; return; }
       await sync(true);
     } catch (e) {
